@@ -11080,7 +11080,7 @@ function toString$1(v) {
 ({ ...functions });
 //#endregion
 //#region ../../node_modules/.pnpm/arquero@8.0.3/node_modules/arquero/src/util/error.js
-function error$8(message, cause) {
+function error$7(message, cause) {
 	throw Error(message, { cause });
 }
 //#endregion
@@ -11643,7 +11643,7 @@ var windowFunctions = {
 	ntile: {
 		create(num) {
 			num = +num;
-			if (!(num > 0)) error$8("ntile num must be greater than zero.");
+			if (!(num > 0)) error$7("ntile num must be greater than zero.");
 			const { init, value } = cume_dist.create();
 			return {
 				init,
@@ -11704,7 +11704,7 @@ var windowFunctions = {
 	nth_value: {
 		create(nth) {
 			nth = +nth;
-			if (!(nth > 0)) error$8("nth_value nth must be greater than zero.");
+			if (!(nth > 0)) error$7("nth_value nth must be greater than zero.");
 			return {
 				init: noop$1,
 				value: (w, f) => {
@@ -44125,7 +44125,7 @@ function normalize(state) {
 }
 //#endregion
 //#region ../../node_modules/.pnpm/markdown-it@14.2.0/node_modules/markdown-it/lib/rules_core/block.mjs
-function block(state) {
+function block$1(state) {
 	let token;
 	if (state.inlineMode) {
 		token = new state.Token("inline", "", 0);
@@ -44415,7 +44415,7 @@ function text_join(state) {
 **/
 var _rules$2 = [
 	["normalize", normalize],
-	["block", block],
+	["block", block$1],
 	["inline", inline$2],
 	["linkify", linkify$1],
 	["replacements", replace$1],
@@ -46947,7 +46947,7 @@ var stringFromCharCode = String.fromCharCode;
 * @param {String} type The error type.
 * @returns {Error} Throws a `RangeError` with the applicable error message.
 */
-function error$7(type) {
+function error$6(type) {
 	throw new RangeError(errors[type]);
 }
 /**
@@ -47081,26 +47081,26 @@ var decode = function(input) {
 	let basic = input.lastIndexOf(delimiter);
 	if (basic < 0) basic = 0;
 	for (let j = 0; j < basic; ++j) {
-		if (input.charCodeAt(j) >= 128) error$7("not-basic");
+		if (input.charCodeAt(j) >= 128) error$6("not-basic");
 		output.push(input.charCodeAt(j));
 	}
 	for (let index = basic > 0 ? basic + 1 : 0; index < inputLength;) {
 		const oldi = i;
 		for (let w = 1, k = base$1;; k += base$1) {
-			if (index >= inputLength) error$7("invalid-input");
+			if (index >= inputLength) error$6("invalid-input");
 			const digit = basicToDigit(input.charCodeAt(index++));
-			if (digit >= base$1) error$7("invalid-input");
-			if (digit > floor((maxInt - i) / w)) error$7("overflow");
+			if (digit >= base$1) error$6("invalid-input");
+			if (digit > floor((maxInt - i) / w)) error$6("overflow");
 			i += digit * w;
 			const t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
 			if (digit < t) break;
 			const baseMinusT = base$1 - t;
-			if (w > floor(maxInt / baseMinusT)) error$7("overflow");
+			if (w > floor(maxInt / baseMinusT)) error$6("overflow");
 			w *= baseMinusT;
 		}
 		const out = output.length + 1;
 		bias = adapt(i - oldi, out, oldi == 0);
-		if (floor(i / out) > maxInt - n) error$7("overflow");
+		if (floor(i / out) > maxInt - n) error$6("overflow");
 		n += floor(i / out);
 		i %= out;
 		output.splice(i++, 0, n);
@@ -47129,11 +47129,11 @@ var encode = function(input) {
 		let m = maxInt;
 		for (const currentValue of input) if (currentValue >= n && currentValue < m) m = currentValue;
 		const handledCPCountPlusOne = handledCPCount + 1;
-		if (m - n > floor((maxInt - delta) / handledCPCountPlusOne)) error$7("overflow");
+		if (m - n > floor((maxInt - delta) / handledCPCountPlusOne)) error$6("overflow");
 		delta += (m - n) * handledCPCountPlusOne;
 		n = m;
 		for (const currentValue of input) {
-			if (currentValue < n && ++delta > maxInt) error$7("overflow");
+			if (currentValue < n && ++delta > maxInt) error$6("overflow");
 			if (currentValue === n) {
 				let q = delta;
 				for (let k = base$1;; k += base$1) {
@@ -117169,6 +117169,12 @@ var InlineSampleDisplay_module_default = {
 };
 //#endregion
 //#region ../../packages/inspect-components/src/chat/messages.ts
+/** Whether an assistant message carries server-side tool calls (provider
+* executed `tool_use` content blocks) — these render as flush rows of the
+* assistant turn container rather than as message body. */
+var hasServerToolUse = (message) => {
+	return message.role === "assistant" && Array.isArray(message.content) && message.content.some((c) => c.type === "tool_use");
+};
 var resolveMessages = (messages) => {
 	const resolvedMessages = [];
 	let index = 0;
@@ -117333,6 +117339,61 @@ var extractContentText$1 = (content) => {
 //#endregion
 //#region ../../packages/inspect-components/src/chat/tools/tool.ts
 var kToolTodoContentType = "agent/todo-list";
+var kToolIcons = {
+	bash: "bi-terminal",
+	Bash: "bi-terminal",
+	bash_session: "bi-terminal",
+	shell: "bi-terminal",
+	shell_command: "bi-terminal",
+	exec_command: "bi-terminal",
+	python: "bi-code-square",
+	code_execution: "bi-code-square",
+	web_search: "bi-search",
+	WebSearch: "bi-search",
+	web_fetch: "bi-globe2",
+	WebFetch: "bi-globe2",
+	web_browser: "bi-window",
+	text_editor: "bi-pencil-square",
+	str_replace_editor: "bi-pencil-square",
+	str_replace_based_edit_tool: "bi-pencil-square",
+	Edit: "bi-pencil-square",
+	Write: "bi-pencil-square",
+	NotebookEdit: "bi-pencil-square",
+	Read: "bi-file-earmark-text",
+	Glob: "bi-search",
+	Grep: "bi-search",
+	task: "bi-people",
+	Task: "bi-people",
+	agent: "bi-people",
+	Agent: "bi-people",
+	spawn_agent: "bi-people",
+	send_input: "bi-people",
+	wait_agent: "bi-people",
+	resume_agent: "bi-people",
+	close_agent: "bi-people",
+	agent_status: "bi-people",
+	agent_wait: "bi-people",
+	agent_cancel: "bi-people",
+	agent_list: "bi-people",
+	TodoWrite: "bi-list-check",
+	todo_write: "bi-list-check",
+	update_plan: "bi-list-check",
+	think: "bi-lightbulb",
+	computer: "bi-display",
+	tool_search: "bi-search",
+	mcp_list_tools: "bi-plug",
+	mcp_call: "bi-plug"
+};
+/**
+* Header icon for a tool call. Unknown client tools get the general tool
+* icon; unknown server tools keep the globe (the server tell).
+*/
+var iconForTool = (tool, options) => {
+	const icon = kToolIcons[tool];
+	if (icon) return icon;
+	if (tool.startsWith("browser_")) return "bi-window";
+	return options?.server ? "bi-globe2" : "bi-tools";
+};
 /**
 * Resolves the input and metadata for a given tool call.
 */
@@ -117757,7 +117818,7 @@ var WebSearchResults_module_default = {
 };
 //#endregion
 //#region ../../packages/inspect-components/src/chat/content-data/WebSearchResults.tsx
-var WebSearchResults = ({ results }) => {
+var WebSearchResults$1 = ({ results }) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: clsx(WebSearchResults_module_default.label, "text-style-label", "text-style-secondary", "text-size-smaller"),
 		children: "Results"
@@ -117836,7 +117897,7 @@ var contentDataRenderers = [
 		},
 		render: (_id, data) => {
 			const results = data.content;
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WebSearchResults, { results });
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WebSearchResults$1, { results });
 		}
 	},
 	{
@@ -117942,107 +118003,309 @@ var MessageContent_module_default = {
 	codePanel: "_codePanel_gzl77_26",
 	codePanelPre: "_codePanelPre_gzl77_32"
 };
+var ToolBlock_module_default = {
+	block: "_block_17uep_5",
+	standalone: "_standalone_17uep_9",
+	header: "_header_17uep_17",
+	icon: "_icon_17uep_25",
+	title: "_title_17uep_31",
+	summary: "_summary_17uep_39",
+	pill: "_pill_17uep_50",
+	inputZone: "_inputZone_17uep_64",
+	outputWell: "_outputWell_17uep_71"
+};
+//#endregion
+//#region ../../packages/inspect-components/src/chat/tools/ToolBlock.tsx
+/**
+* The shared tool-call block grammar: a tinted header row (tool icon · mono
+* tool name · optional pill · args summary) with the tool's input/output
+* zones stacked beneath it.
+*/
+var ToolBlock = ({ id, icon, title, summary, pill, flush, className, children }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		id,
+		className: clsx(ToolBlock_module_default.block, flush ? void 0 : ToolBlock_module_default.standalone, className),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: ToolBlock_module_default.header,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: clsx("bi", icon, ToolBlock_module_default.icon) }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: ToolBlock_module_default.title,
+					children: title
+				}),
+				summary ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: ToolBlock_module_default.summary,
+					children: summary
+				}) : null,
+				pill ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: ToolBlock_module_default.pill,
+					children: pill
+				}) : null
+			]
+		}), children]
+	});
+};
+/** Input zone (e.g. code) — code fill, hairline top. */
+var ToolBlockInput = ({ className, children }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: clsx(ToolBlock_module_default.inputZone, className),
+		children
+	});
+};
+/** Output well — faint fill, hairline top; content is whatever the tool
+* returned, rendered by the caller. */
+var ToolBlockOutput = ({ className, children }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: clsx(ToolBlock_module_default.outputWell, className),
+		children
+	});
+};
+var ToolCallErrorView_module_default = {
+	error: "_error_z9ujs_1",
+	type: "_type_z9ujs_11",
+	message: "_message_z9ujs_17"
+};
+//#endregion
+//#region ../../packages/inspect-components/src/chat/tools/ToolCallErrorView.tsx
+var ToolCallErrorView = ({ error, className }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: clsx(ToolCallErrorView_module_default.error, "text-size-smallest", className),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: ToolCallErrorView_module_default.message,
+			children: error.message
+		})
+	});
+};
+var TodoWriteInput_module_default = {
+	todoList: "_todoList_1t8rx_1",
+	inProgress: "_inProgress_1t8rx_9"
+};
+//#endregion
+//#region ../../packages/inspect-components/src/chat/tools/tool-input/TodoWriteInput.tsx
+var isRawTodo = (item) => typeof item === "object" && item !== null && ("content" in item || "step" in item) && "status" in item;
+var toToolTodos = (obj) => {
+	if (Array.isArray(obj) && obj.every(isRawTodo)) return obj.map((o) => ({
+		content: o.content ?? o.step ?? "",
+		status: o.status
+	}));
+	return [];
+};
+var TodoWriteInput = ({ contents, parentRef }) => {
+	const icons = useContentIcons();
+	const todoItems = toToolTodos(contents);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		ref: parentRef,
+		className: clsx(TodoWriteInput_module_default.todoList),
+		children: todoItems.map((todo) => {
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: clsx(todo.status === "completed" ? icons.checkbox.checked : icons.checkbox.unchecked, "text-size-smallest") }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: clsx(TodoWriteInput_module_default.todoItem, "text-size-smallest", todo.status === "in_progress" ? TodoWriteInput_module_default.inProgress : void 0),
+				children: todo.content
+			})] });
+		})
+	});
+};
+var ToolInput_module_default = {
+	outputPre: "_outputPre_7phrr_1",
+	toolView: "_toolView_7phrr_7",
+	outputCode: "_outputCode_7phrr_20"
+};
+//#endregion
+//#region ../../packages/inspect-components/src/chat/tools/ToolInput.tsx
+var ToolInput = (props) => {
+	const { contentType, contents, toolCallView, className } = props;
+	const sourceCodeRef = (0, import_react.useRef)(null);
+	const useToolView = toolCallView && isValidView(toolCallView);
+	usePrismHighlight(sourceCodeRef, (useToolView ? toolCallView.content.length : contents ? typeof contents === "string" ? contents.length : JSON.stringify(contents).length : 0) || 0);
+	if (!contents && !useToolView) return null;
+	if (useToolView) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenderedText, {
+		markdown: toolCallView.content || "",
+		ref: sourceCodeRef,
+		className: clsx("tool-call-input", ToolInput_module_default.toolView, className)
+	});
+	else return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenderTool, {
+		contents,
+		contentType: contentType || "",
+		parentRef: sourceCodeRef,
+		className
+	});
+};
+var RenderTool = ({ contents, contentType, parentRef, className }) => {
+	if (contentType === "agent/todo-list") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TodoWriteInput, {
+		contents,
+		parentRef
+	});
+	const formattedContent = typeof contents === "object" ? JSON.stringify(contents) : contents;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		ref: parentRef,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+			className: clsx("tool-call-input", ToolInput_module_default.outputPre, ToolInput_module_default.bottomMargin, className),
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+				className: clsx("source-code", "sourceCode", contentType ? `language-${contentType}` : void 0, ToolInput_module_default.outputCode),
+				children: formattedContent
+			})
+		})
+	});
+};
+var isValidView = (view) => {
+	if (view.content === "```bash\nbash\n```\n") return false;
+	return true;
+};
 var ServerToolCall_module_default = {
-	mcpToolUse: "_mcpToolUse_1792k_1",
-	title: "_title_1792k_9",
-	titleText: "_titleText_1792k_18",
-	args: "_args_1792k_22",
-	argLabel: "_argLabel_1792k_31",
-	error: "_error_1792k_35",
-	toolPanel: "_toolPanel_1792k_40"
+	tool: "_tool_13xcg_1",
+	execOutput: "_execOutput_13xcg_5",
+	execError: "_execError_13xcg_16"
 };
 //#endregion
 //#region ../../packages/inspect-components/src/chat/server-tools/ServerToolCall.tsx
 /**
-* Renders the ToolOutput component.
+* Renders a server-side tool call (web_search, web_fetch, provider-executed
+* MCP tools) as a flush row of the assistant turn: the shared tool block
+* grammar with a globe icon and a neutral "server" pill as the only server
+* signals.
 */
-var ServerToolCall = ({ id, content, className }) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(McpToolUse, {
-		id,
-		content,
-		className
-	});
-};
-var McpToolUse = ({ id, content, className }) => {
-	const icons = useContentIcons();
+var ServerToolCall = ({ id, content, flush = true, className }) => {
 	const args = resolveArgs(content);
-	const titleStr = content.context ? `${content.context} — ${content.name}()` : `${content.name}()`;
+	const title = content.context ? `${content.context} — ${content.name}` : content.name;
+	const summaryArgs = {};
+	const inputArgs = [];
+	for (const [key, value] of Object.entries(args)) if (typeof value === "string" && value.includes("\n")) inputArgs.push([key, value]);
+	else summaryArgs[key] = value;
 	const listToolsResult = maybeListTools(content);
 	const webSearchResult = maybeWebSearchResult(content);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+	const codeExecutionResult = maybeCodeExecution(content);
+	const execHasOutput = !!codeExecutionResult && (!!codeExecutionResult.stdout || !!codeExecutionResult.stderr || codeExecutionResult.encrypted || (codeExecutionResult.returnCode ?? 0) !== 0);
+	const hasResult = !!content.error || !!listToolsResult || !!webSearchResult || (codeExecutionResult ? execHasOutput : hasResultContent(content.result));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToolBlock, {
 		id,
-		className: clsx(ServerToolCall_module_default.mcpToolUse, className),
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: clsx(ServerToolCall_module_default.title, "text-size-small", "text-style-secondary"),
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: icons.role.tool }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
-						className: ServerToolCall_module_default.titleText,
-						children: titleStr
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: ServerToolCall_module_default.type,
-						children: content.type
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: ServerToolCall_module_default.args,
-				children: [
-					Object.keys(args).map((key, index) => {
-						const value = args[key];
-						let valueRecord = void 0;
-						if (Array.isArray(value)) {
-							valueRecord = {};
-							for (let i = 0; i < value.length; i++) valueRecord[`[${i}]`] = value[i];
-						} else if (value && typeof value === "object") valueRecord = value;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LabelDiv, { label: key }), valueRecord ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecordTree, {
-							id: `${id}-val-${index}`,
-							record: valueRecord
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ValueDiv, { children: value })] });
-					}),
-					webSearchResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LabelDiv, { label: "results" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ValueDiv, { children: webSearchResult.result.map((result, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: ServerToolCall_module_default.result,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							href: result.url,
-							target: "_blank",
-							rel: "noopener noreferrer",
-							children: result.title
-						})
-					}, index)) })] }) : void 0,
-					listToolsResult ? listToolsResult.result.map((tool, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ExpandablePanel, {
-						id: `${id}-output`,
-						collapse: true,
-						className: clsx(ServerToolCall_module_default.toolPanel),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LabelDiv, { label: tool.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ValueDiv, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: tool.description }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecordTree, {
-							id: `${id}-tool-${index}`,
-							record: { schema: tool.input_schema },
-							defaultExpandLevel: 0
-						})] })]
-					}) })) : void 0
-				]
-			}),
-			content.error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: ServerToolCall_module_default.error,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Error: ", content.error] })
-			}) : !listToolsResult && !webSearchResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: clsx("text-size-small"),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
-					id: `${id}-output`,
-					collapse: true,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenderedContent, {
-						id: `${id}-output`,
-						entry: {
-							name: "Output",
-							value: content.result
-						},
-						renderOptions: { renderString: "markdown" }
-					})
+		flush,
+		icon: iconForTool(content.name, { server: true }),
+		title,
+		summary: argsSummary(summaryArgs),
+		pill: "server",
+		className,
+		children: [inputArgs.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolBlockInput, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
+			id: `${id}-input`,
+			collapse: true,
+			border: false,
+			lines: 20,
+			className: "text-size-small",
+			children: inputArgs.map(([key, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolInput, {
+				contentType: content.tool_type === "code_execution" ? "python" : void 0,
+				contents: value
+			}, key))
+		}) }) : null, hasResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolBlockOutput, { children: content.error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallErrorView, { error: {
+			type: "unknown",
+			message: content.error
+		} }) : webSearchResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WebSearchResults, {
+			id,
+			results: webSearchResult.result
+		}) : listToolsResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListToolsResult, {
+			id,
+			tools: listToolsResult.result
+		}) : codeExecutionResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CodeExecutionResult, {
+			id,
+			result: codeExecutionResult
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
+			id: `${id}-output`,
+			collapse: true,
+			border: false,
+			lines: 15,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenderedContent, {
+				id: `${id}-output`,
+				entry: {
+					name: "Output",
+					value: content.result
+				},
+				renderOptions: { renderString: "markdown" }
+			})
+		}) }) : null]
+	});
+};
+var WebSearchResults = ({ id, results }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
+		id: `${id}-output`,
+		collapse: true,
+		border: false,
+		lines: 15,
+		children: results.map((result, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			href: result.url,
+			target: "_blank",
+			rel: "noopener noreferrer",
+			children: result.title
+		}) }, index))
+	});
+};
+var ListToolsResult = ({ id, tools }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
+		id: `${id}-output`,
+		collapse: true,
+		border: false,
+		lines: 15,
+		children: tools.map((tool, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: ServerToolCall_module_default.tool,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
+					className: "text-size-smaller",
+					children: tool.name
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "text-size-smaller",
+					children: tool.description
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecordTree, {
+					id: `${id}-tool-${index}`,
+					record: { schema: tool.input_schema },
+					defaultExpandLevel: 0
 				})
-			}) : void 0
+			]
+		}, tool.name))
+	});
+};
+var CodeExecutionResult = ({ id, result }) => {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ExpandablePanel, {
+		id: `${id}-output`,
+		collapse: true,
+		border: false,
+		lines: 15,
+		children: [
+			result.stdout ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+				className: ServerToolCall_module_default.execOutput,
+				children: result.stdout
+			}) : null,
+			result.stderr ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+				className: clsx(ServerToolCall_module_default.execOutput, ServerToolCall_module_default.execError),
+				children: result.stderr
+			}) : null,
+			!result.stdout && !result.stderr && result.encrypted ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: clsx("text-style-secondary", "text-size-smaller"),
+				children: "Output encrypted by the model provider."
+			}) : null,
+			typeof result.returnCode === "number" && result.returnCode !== 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: clsx("text-style-secondary", "text-size-smaller"),
+				children: ["exit code ", result.returnCode]
+			}) : null
 		]
 	});
+};
+/** Parses a code_execution result payload into stdout/stderr/exit code.
+* Returns undefined when the result isn't the expected JSON shape (the
+* generic markdown rendering applies instead). */
+var maybeCodeExecution = (content) => {
+	if (content.tool_type !== "code_execution" || !isJson(content.result)) return;
+	try {
+		const parsed = JSON.parse(content.result);
+		if (typeof parsed !== "object" || parsed === null) return;
+		const payload = typeof parsed.content === "object" && parsed.content !== null && !Array.isArray(parsed.content) ? parsed.content : parsed;
+		const str = (value) => typeof value === "string" && value.length > 0 ? value : void 0;
+		return {
+			stdout: str(payload.stdout),
+			stderr: str(payload.stderr),
+			returnCode: typeof payload.return_code === "number" ? payload.return_code : void 0,
+			encrypted: typeof payload.encrypted_stdout === "string"
+		};
+	} catch {
+		return;
+	}
 };
 var resolveArgs = (content) => {
 	if (typeof content.arguments === "string") {
@@ -118057,6 +118320,19 @@ var resolveArgs = (content) => {
 	else if (content.arguments) return { arguments: content.arguments };
 	else return {};
 };
+/** Single-line header summary: the lone arg's value (the query for
+* web_search, the URL for web_fetch), or `key: value` pairs otherwise. */
+var argsSummary = (args) => {
+	const entries = Object.entries(args);
+	const single = entries.length === 1 ? entries[0] : void 0;
+	if (single && typeof single[1] === "string") return single[1];
+	return entries.map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`).join(", ");
+};
+var hasResultContent = (result) => {
+	if (result === null || result === void 0) return false;
+	if (typeof result === "string") return result.trim().length > 0;
+	return true;
+};
 var maybeWebSearchResult = (content) => {
 	if (content.name !== "web_search") return;
 	const objArray = asJsonObjArray(content.result);
@@ -118066,18 +118342,6 @@ var maybeListTools = (content) => {
 	if (content.name !== "mcp_list_tools") return;
 	const objArray = asJsonObjArray(content.result);
 	if (objArray !== void 0) return { result: objArray };
-};
-var LabelDiv = ({ label }) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: clsx(ServerToolCall_module_default.argLabel, "text-style-secondary", "text-size-smaller"),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", { children: label })
-	});
-};
-var ValueDiv = ({ children }) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: clsx("text-size-smaller"),
-		children
-	});
 };
 var ToolOutput_module_default = {
 	toolImage: "_toolImage_1cvly_1",
@@ -118263,7 +118527,8 @@ var messageRenderers = {
 	tool_use: { render: (key, content) => {
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ServerToolCall, {
 			id: key,
-			content
+			content,
+			flush: false
 		});
 	} },
 	data: { render: (key, content) => {
@@ -118498,80 +118763,6 @@ var SubmitToolCallView = (props) => {
 	});
 };
 var ToolCallView_module_default = { toolCallView: "_toolCallView_x6cus_1" };
-var TodoWriteInput_module_default = {
-	todoList: "_todoList_1t8rx_1",
-	inProgress: "_inProgress_1t8rx_9"
-};
-//#endregion
-//#region ../../packages/inspect-components/src/chat/tools/tool-input/TodoWriteInput.tsx
-var isRawTodo = (item) => typeof item === "object" && item !== null && ("content" in item || "step" in item) && "status" in item;
-var toToolTodos = (obj) => {
-	if (Array.isArray(obj) && obj.every(isRawTodo)) return obj.map((o) => ({
-		content: o.content ?? o.step ?? "",
-		status: o.status
-	}));
-	return [];
-};
-var TodoWriteInput = ({ contents, parentRef }) => {
-	const icons = useContentIcons();
-	const todoItems = toToolTodos(contents);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		ref: parentRef,
-		className: clsx(TodoWriteInput_module_default.todoList),
-		children: todoItems.map((todo) => {
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: clsx(todo.status === "completed" ? icons.checkbox.checked : icons.checkbox.unchecked, "text-size-smallest") }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: clsx(TodoWriteInput_module_default.todoItem, "text-size-smallest", todo.status === "in_progress" ? TodoWriteInput_module_default.inProgress : void 0),
-				children: todo.content
-			})] });
-		})
-	});
-};
-var ToolInput_module_default = {
-	outputPre: "_outputPre_7phrr_1",
-	toolView: "_toolView_7phrr_7",
-	outputCode: "_outputCode_7phrr_20"
-};
-//#endregion
-//#region ../../packages/inspect-components/src/chat/tools/ToolInput.tsx
-var ToolInput = (props) => {
-	const { contentType, contents, toolCallView, className } = props;
-	const sourceCodeRef = (0, import_react.useRef)(null);
-	const useToolView = toolCallView && isValidView(toolCallView);
-	usePrismHighlight(sourceCodeRef, (useToolView ? toolCallView.content.length : contents ? typeof contents === "string" ? contents.length : JSON.stringify(contents).length : 0) || 0);
-	if (!contents && !useToolView) return null;
-	if (useToolView) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenderedText, {
-		markdown: toolCallView.content || "",
-		ref: sourceCodeRef,
-		className: clsx("tool-call-input", ToolInput_module_default.toolView, className)
-	});
-	else return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenderTool, {
-		contents,
-		contentType: contentType || "",
-		parentRef: sourceCodeRef,
-		className
-	});
-};
-var RenderTool = ({ contents, contentType, parentRef, className }) => {
-	if (contentType === "agent/todo-list") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TodoWriteInput, {
-		contents,
-		parentRef
-	});
-	const formattedContent = typeof contents === "object" ? JSON.stringify(contents) : contents;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		ref: parentRef,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
-			className: clsx("tool-call-input", ToolInput_module_default.outputPre, ToolInput_module_default.bottomMargin, className),
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", {
-				className: clsx("source-code", "sourceCode", contentType ? `language-${contentType}` : void 0, ToolInput_module_default.outputCode),
-				children: formattedContent
-			})
-		})
-	});
-};
-var isValidView = (view) => {
-	if (view.content === "```bash\nbash\n```\n") return false;
-	return true;
-};
 //#endregion
 //#region ../../packages/inspect-components/src/chat/tools/ToolCallView.tsx
 /**
@@ -118684,34 +118875,90 @@ var normalizeContent = (output) => {
 		}]
 	}];
 };
-var ToolCallErrorView_module_default = {
-	error: "_error_z9ujs_1",
-	type: "_type_z9ujs_11",
-	message: "_message_z9ujs_17"
-};
+var ClientToolCall_module_default = { custom: "_custom_14izd_4" };
 //#endregion
-//#region ../../packages/inspect-components/src/chat/tools/ToolCallErrorView.tsx
-var ToolCallErrorView = ({ error, className }) => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: clsx(ToolCallErrorView_module_default.error, "text-size-smallest", className),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: ToolCallErrorView_module_default.message,
-			children: error.message
-		})
+//#region ../../packages/inspect-components/src/chat/tools/ClientToolCall.tsx
+/**
+* A client tool call rendered with the shared tool block grammar: collapsible
+* header (terminal icon · mono tool name · args summary), the input zone
+* (e.g. code) and the output well stacked beneath.
+*/
+var ClientToolCall = ({ id, tool, title, functionCall, input, description, contentType, view, output, error, className, getCustomToolView }) => {
+	const viewProps = {
+		id,
+		tool,
+		functionCall,
+		input,
+		description,
+		contentType,
+		view,
+		output
+	};
+	const customView = getCustomToolView?.(viewProps) ?? getDefaultCustomToolView(viewProps);
+	if (customView) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: clsx(ClientToolCall_module_default.custom, className),
+		children: customView
+	});
+	const hasInput = input !== void 0 && input !== null && input !== "" || !!view?.content;
+	const showError = !!error;
+	const showOutput = !showError && hasOutputContent(output);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ToolBlock, {
+		id,
+		icon: iconForTool(tool),
+		title: title || tool,
+		summary: description ?? inlineArgs(functionCall, title || tool),
+		className,
+		children: [hasInput ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolBlockInput, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
+			id: `${id}-tool-input`,
+			collapse: true,
+			border: false,
+			lines: 20,
+			className: clsx("text-size-small"),
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolInput, {
+				contentType,
+				contents: input,
+				toolCallView: view
+			})
+		}) }) : null, showError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolBlockOutput, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallErrorView, { error }) }) : showOutput ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolBlockOutput, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallView, {
+			...viewProps,
+			section: "output"
+		}) }) : null]
+	});
+};
+/** The args portion of the rendered function call (the text inside the
+* parens), as a single-line header summary. */
+var inlineArgs = (functionCall, tool) => {
+	if (functionCall.startsWith(`${tool}(`) && functionCall.endsWith(")")) {
+		const inner = functionCall.slice(tool.length + 1, -1).replace(/\s+/g, " ").trim();
+		return inner.length > 0 ? inner : void 0;
+	}
+	return functionCall !== tool ? functionCall : void 0;
+};
+/** Whether the tool output has anything worth an output well. */
+var hasOutputContent = (output) => {
+	if (output === void 0 || output === null) return false;
+	if (typeof output === "string") return output.trim().length > 0;
+	if (typeof output === "number" || typeof output === "boolean") return true;
+	return (Array.isArray(output) ? output : [output]).some((item) => {
+		if (item.type === "tool") return item.content.some((c) => c.type !== "text" || c.text.trim().length > 0);
+		if (item.type === "text") return item.text.trim().length > 0;
+		return true;
 	});
 };
 var ChatMessage_module_default = {
-	message: "_message_1gt9a_1",
-	systemRole: "_systemRole_1gt9a_9",
-	timestamp: "_timestamp_1gt9a_13",
-	messageGrid: "_messageGrid_1gt9a_19",
-	toolMessageGrid: "_toolMessageGrid_1gt9a_29",
-	headerEnd: "_headerEnd_1gt9a_33",
-	messageContents: "_messageContents_1gt9a_40",
-	indented: "_indented_1gt9a_45",
-	copyLink: "_copyLink_1gt9a_49",
-	metadataLabel: "_metadataLabel_1gt9a_60",
-	hover: "_hover_1gt9a_64"
+	message: "_message_yyord_1",
+	systemRole: "_systemRole_yyord_9",
+	turnSegments: "_turnSegments_yyord_15",
+	proseSegment: "_proseSegment_yyord_23",
+	timestamp: "_timestamp_yyord_28",
+	messageGrid: "_messageGrid_yyord_34",
+	toolMessageGrid: "_toolMessageGrid_yyord_44",
+	headerEnd: "_headerEnd_yyord_48",
+	messageContents: "_messageContents_yyord_55",
+	indented: "_indented_yyord_60",
+	copyLink: "_copyLink_yyord_64",
+	metadataLabel: "_metadataLabel_yyord_75",
+	hover: "_hover_yyord_79"
 };
 //#endregion
 //#region ../../packages/inspect-components/src/chat/ChatMessage.tsx
@@ -118734,34 +118981,80 @@ var ChatMessage = (0, import_react.memo)(function ChatMessage({ id, message, dis
 	const subagentNotifications = message.role === "user" ? formatSubagentNotifications(message.content) : void 0;
 	if (hideRole) {
 		const content = message.content;
-		const hasVisibleContent = typeof content === "string" ? content.trim().length > 0 : Array.isArray(content) && content.some((c) => c.type !== "tool_use");
+		const hasVisibleContent = typeof content === "string" ? content.trim().length > 0 : Array.isArray(content) && content.length > 0;
 		const hasToolCalls = "tool_calls" in message && Array.isArray(message.tool_calls) && message.tool_calls.length > 0;
 		if (!hasVisibleContent && !hasToolCalls) return null;
+	}
+	const roleHeader = !hideRole ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: clsx(ChatMessage_module_default.messageGrid, message.role === "tool" ? ChatMessage_module_default.toolMessageGrid : void 0, "text-style-label"),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+			message.role,
+			message.role === "tool" ? message.function ? `: ${message.function}` : "" : "",
+			linkingEnabled && messageUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CopyButton, {
+				icon: linkIcon,
+				value: messageUrl,
+				className: clsx(ChatMessage_module_default.copyLink)
+			}) : ""
+		] }), message.timestamp && formatDateTime || label ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: ChatMessage_module_default.headerEnd,
+			children: [message.timestamp && formatDateTime && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: ChatMessage_module_default.timestamp,
+				title: message.timestamp,
+				children: formatDateTime(new Date(message.timestamp))
+			}), label]
+		}) : null]
+	}) : null;
+	const metadataBlock = message.metadata && Object.keys(message.metadata).length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LabeledValue, {
+		label: "Metadata",
+		className: clsx(ChatMessage_module_default.metadataLabel, "text-size-smaller"),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecordTree, {
+			record: message.metadata,
+			id: `${id}-metadata`,
+			defaultExpandLevel: 0,
+			copyButton: true
+		})
+	}) : null;
+	const segments = segmentTurnContent(message);
+	if (segments) {
+		const context = defaultContext();
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			"data-message-id": message.id || void 0,
+			className: clsx(message.role, "text-size-base", ChatMessage_module_default.message, ChatMessage_module_default.turnSegments, mouseOver ? ChatMessage_module_default.hover : void 0),
+			onMouseEnter: () => setMouseOver(true),
+			onMouseLeave: () => setMouseOver(false),
+			children: [segments.map((segment, index) => {
+				if (segment.kind === "tool") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ServerToolCall, {
+					id: `${id}-server-tool-${index}`,
+					content: segment.content
+				}, `${id}-segment-${index}`);
+				if (segment.contents.length === 0 && (index > 0 || hideRole)) return null;
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"data-message-role": message.role,
+					className: ChatMessage_module_default.proseSegment,
+					children: [index === 0 ? roleHeader : null, segment.contents.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
+						id: `${id}-message-${index}`,
+						collapse,
+						lines: 25,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageContent, {
+							contents: segment.contents,
+							context,
+							references
+						})
+					}) : null]
+				}, `${id}-segment-${index}`);
+			}), metadataBlock ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-message-role": message.role,
+				className: ChatMessage_module_default.proseSegment,
+				children: metadataBlock
+			}) : null]
+		});
 	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		"data-message-id": message.id || void 0,
 		className: clsx(message.role, "text-size-base", ChatMessage_module_default.message, message.role === "system" ? ChatMessage_module_default.systemRole : void 0, message.role === "user" ? ChatMessage_module_default.userRole : void 0, mouseOver ? ChatMessage_module_default.hover : void 0),
 		onMouseEnter: () => setMouseOver(true),
 		onMouseLeave: () => setMouseOver(false),
-		children: [!hideRole && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: clsx(ChatMessage_module_default.messageGrid, message.role === "tool" ? ChatMessage_module_default.toolMessageGrid : void 0, "text-style-label"),
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				message.role,
-				message.role === "tool" ? message.function ? `: ${message.function}` : "" : "",
-				linkingEnabled && messageUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CopyButton, {
-					icon: linkIcon,
-					value: messageUrl,
-					className: clsx(ChatMessage_module_default.copyLink)
-				}) : ""
-			] }), message.timestamp && formatDateTime || label ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: ChatMessage_module_default.headerEnd,
-				children: [message.timestamp && formatDateTime && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: ChatMessage_module_default.timestamp,
-					title: message.timestamp,
-					children: formatDateTime(new Date(message.timestamp))
-				}), label]
-			}) : null]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [roleHeader, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: clsx(ChatMessage_module_default.messageContents, indented ? ChatMessage_module_default.indented : void 0),
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExpandablePanel, {
 				id: `${id}-message`,
@@ -118771,36 +119064,49 @@ var ChatMessage = (0, import_react.memo)(function ChatMessage({ id, message, dis
 					message,
 					references
 				}, `${id}-contents`)
-			}), message.metadata && Object.keys(message.metadata).length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LabeledValue, {
-				label: "Metadata",
-				className: clsx(ChatMessage_module_default.metadataLabel, "text-size-smaller"),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecordTree, {
-					record: message.metadata,
-					id: `${id}-metadata`,
-					defaultExpandLevel: 0,
-					copyButton: true
-				})
-			}) : ""]
+			}), metadataBlock]
 		})]
 	});
 });
+/** Splits an assistant message that carries server-side tool calls into
+* alternating prose / tool-call segments (in content order). Returns
+* undefined for messages that render the regular way. */
+var segmentTurnContent = (message) => {
+	if (!hasServerToolUse(message) || !Array.isArray(message.content)) return;
+	const segments = [{
+		kind: "prose",
+		contents: []
+	}];
+	for (const item of message.content) if (item.type === "tool_use") segments.push({
+		kind: "tool",
+		content: item
+	});
+	else {
+		const last = segments[segments.length - 1];
+		if (last?.kind === "prose") last.contents.push(item);
+		else segments.push({
+			kind: "prose",
+			contents: [item]
+		});
+	}
+	return segments;
+};
 var ChatMessageRow_module_default = {
-	grid: "_grid_qa1cd_1",
-	number: "_number_qa1cd_10",
-	user: "_user_qa1cd_14",
-	container: "_container_qa1cd_20",
-	first: "_first_qa1cd_28",
-	last: "_last_qa1cd_35",
-	label: "_label_qa1cd_42",
-	highlight: "_highlight_qa1cd_49",
-	box: "_box_qa1cd_56",
-	attachedGroup: "_attachedGroup_qa1cd_66",
-	attachedBottom: "_attachedBottom_qa1cd_71",
-	attachedTop: "_attachedTop_qa1cd_79",
-	toolLabel: "_toolLabel_qa1cd_87",
-	bottomMargin: "_bottomMargin_qa1cd_94",
-	codeCompact: "_codeCompact_qa1cd_98",
-	simple: "_simple_qa1cd_102"
+	grid: "_grid_1mah3_1",
+	number: "_number_1mah3_10",
+	user: "_user_1mah3_14",
+	container: "_container_1mah3_20",
+	first: "_first_1mah3_28",
+	last: "_last_1mah3_35",
+	label: "_label_1mah3_42",
+	highlight: "_highlight_1mah3_49",
+	turnContainer: "_turnContainer_1mah3_56",
+	box: "_box_1mah3_66",
+	toolPart: "_toolPart_1mah3_74",
+	toolLabel: "_toolLabel_1mah3_80",
+	bottomMargin: "_bottomMargin_1mah3_87",
+	codeCompact: "_codeCompact_1mah3_91",
+	simple: "_simple_1mah3_95"
 };
 var MessageLabel_module_default = {
 	badge: "_badge_10sr6_1",
@@ -118886,7 +119192,7 @@ var ChatMessageRow = (0, import_react.memo)(function ChatMessageRow({ index, par
 				viewKinds.push("tool");
 				viewChips.push(void 0);
 			} else {
-				views.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallView, {
+				views.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClientToolCall, {
 					id: `${index}-tool-call-${idx}`,
 					tool: name,
 					functionCall,
@@ -118894,33 +119200,13 @@ var ChatMessageRow = (0, import_react.memo)(function ChatMessageRow({ index, par
 					description,
 					contentType,
 					output: resolvedToolOutput,
+					error: toolMessage?.error ?? void 0,
 					view: resolvedToolView,
-					section: "call",
 					getCustomToolView
 				}, `tool-call-${idx}`));
 				viewKinds.push("tool");
 				const toolLabel = useLabels ? labelForBlock(resolvedMessage.message.id, toolNumber) : void 0;
 				viewChips.push(toolLabel?.trim() ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageLabel, { label: toolLabel }) : void 0);
-				if (toolMessage?.error) {
-					views.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallErrorView, { error: toolMessage.error }, `tool-call-${idx}-error`));
-					viewKinds.push("tool-result");
-					viewChips.push(void 0);
-				} else if (hasOutputContent(resolvedToolOutput)) {
-					views.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallView, {
-						id: `${index}-tool-call-${idx}`,
-						tool: name,
-						functionCall,
-						input,
-						description,
-						contentType,
-						output: resolvedToolOutput,
-						view: resolvedToolView,
-						section: "output",
-						getCustomToolView
-					}, `tool-call-${idx}-output`));
-					viewKinds.push("tool-result");
-					viewChips.push(void 0);
-				}
 			}
 			toolNumber++;
 			idx++;
@@ -118928,39 +119214,35 @@ var ChatMessageRow = (0, import_react.memo)(function ChatMessageRow({ index, par
 	}
 	const hasTools = viewKinds.some((k) => k !== "message");
 	if (useLabels || hasTools) {
-		const renderPart = (idx, attached) => {
+		const renderPart = (idx) => {
 			const kind = viewKinds[idx];
 			const isMessage = kind === "message";
+			const isTurn = isMessage && hasServerToolUse(resolvedMessage.message);
 			const chip = viewChips[idx];
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				"data-message-role": isMessage ? resolvedMessage.message.role : void 0,
-				"data-message-kind": kind,
-				className: clsx(isMessage && ChatMessageRow_module_default.container, hasTools ? ChatMessageRow_module_default.box : void 0, isMessage && highlightUserMessage && resolvedMessage.message.role === "user" ? ChatMessageRow_module_default.user : void 0, isMessage && !hasTools && idx === 0 ? ChatMessageRow_module_default.first : void 0, isMessage && !hasTools && idx === views.length - 1 ? ChatMessageRow_module_default.last : void 0, attached?.bottom ? ChatMessageRow_module_default.attachedBottom : void 0, attached?.top ? ChatMessageRow_module_default.attachedTop : void 0, highlightLabeled && isMessage && messageChip ? ChatMessageRow_module_default.highlight : void 0),
+				"data-message-role": isMessage && !isTurn ? resolvedMessage.message.role : void 0,
+				"data-message-kind": isMessage ? kind : void 0,
+				className: clsx(isMessage && !isTurn && ChatMessageRow_module_default.container, isTurn ? ChatMessageRow_module_default.turnContainer : isMessage && hasTools ? ChatMessageRow_module_default.box : void 0, !isMessage ? ChatMessageRow_module_default.toolPart : void 0, isMessage && !isTurn && highlightUserMessage && resolvedMessage.message.role === "user" ? ChatMessageRow_module_default.user : void 0, isMessage && !isTurn && !hasTools && idx === 0 ? ChatMessageRow_module_default.first : void 0, isMessage && !isTurn && !hasTools && idx === views.length - 1 ? ChatMessageRow_module_default.last : void 0, highlightLabeled && isMessage && messageChip ? ChatMessageRow_module_default.highlight : void 0),
 				children: [chip ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: ChatMessageRow_module_default.toolLabel,
 					children: chip
 				}) : null, views[idx]]
 			}, `chat-message-row-${index}-part-${idx}`);
 		};
-		const items = [];
-		for (let idx = 0; idx < views.length; idx++) if (viewKinds[idx] === "tool" && viewKinds[idx + 1] === "tool-result") {
-			items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: ChatMessageRow_module_default.attachedGroup,
-				children: [renderPart(idx, { bottom: true }), renderPart(idx + 1, { top: true })]
-			}, `chat-message-row-${index}-toolgroup-${idx}`));
-			idx++;
-		} else items.push(renderPart(idx));
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: clsx(ChatMessageRow_module_default.grid, className),
-			children: items
+			children: views.map((_, idx) => renderPart(idx))
 		});
-	} else return views.map((view, idx) => {
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-message-role": resolvedMessage.message.role,
-			className: clsx(ChatMessageRow_module_default.container, idx === 0 ? ChatMessageRow_module_default.first : void 0, idx === views.length - 1 ? ChatMessageRow_module_default.last : void 0, idx === views.length - 1 ? ChatMessageRow_module_default.bottomMargin : void 0, className, ChatMessageRow_module_default.simple, highlightUserMessage && resolvedMessage.message.role === "user" ? ChatMessageRow_module_default.user : void 0),
-			children: view
-		}, `chat-message-row-unlabeled-${index}-part-${idx}`);
-	});
+	} else {
+		const isTurn = hasServerToolUse(resolvedMessage.message);
+		return views.map((view, idx) => {
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"data-message-role": isTurn ? void 0 : resolvedMessage.message.role,
+				className: clsx(isTurn ? ChatMessageRow_module_default.turnContainer : ChatMessageRow_module_default.container, !isTurn && idx === 0 ? ChatMessageRow_module_default.first : void 0, !isTurn && idx === views.length - 1 ? ChatMessageRow_module_default.last : void 0, idx === views.length - 1 ? ChatMessageRow_module_default.bottomMargin : void 0, className, !isTurn && ChatMessageRow_module_default.simple, !isTurn && highlightUserMessage && resolvedMessage.message.role === "user" ? ChatMessageRow_module_default.user : void 0),
+				children: view
+			}, `chat-message-row-unlabeled-${index}-part-${idx}`);
+		});
+	}
 }, chatMessageRowEqual);
 function chatMessageRowEqual(prev, next) {
 	const keys = Object.keys(prev);
@@ -119004,13 +119286,12 @@ var resolveToolMessage = (toolMessage) => {
 		};
 	}).filter((con) => con !== void 0);
 };
-var hasOutputContent = (output) => output.some((tool) => tool.content.some((item) => item.type !== "text" || item.text.trim().length > 0));
 var hasVisibleContent = (message) => {
 	const content = message.content;
 	if (typeof content === "string") return content.trim().length > 0;
 	if (!Array.isArray(content)) return false;
 	return content.some((c) => {
-		if (c.type === "tool_use") return false;
+		if (c.type === "tool_use") return true;
 		if (c.type === "text") {
 			const hasText = c.text.trim().length > 0;
 			const hasCitations = !!c.citations && c.citations.length > 0;
@@ -131512,17 +131793,13 @@ var None = () => {
 	});
 };
 var ToolEventView_module_default = {
-	summary: "_summary_8xr5q_1",
-	labeledToolCall: "_labeledToolCall_8xr5q_6",
-	label: "_label_8xr5q_6",
-	labeledToolContent: "_labeledToolContent_8xr5q_19",
-	attachedGroup: "_attachedGroup_8xr5q_25",
-	toolBox: "_toolBox_8xr5q_30",
-	attachedBottom: "_attachedBottom_8xr5q_37",
-	attachedTop: "_attachedTop_8xr5q_43",
-	approvalWrap: "_approvalWrap_8xr5q_49",
-	approval: "_approval_8xr5q_49",
-	progress: "_progress_8xr5q_59"
+	summary: "_summary_1mtn2_1",
+	labeledToolCall: "_labeledToolCall_1mtn2_6",
+	label: "_label_1mtn2_6",
+	labeledToolContent: "_labeledToolContent_1mtn2_19",
+	approvalWrap: "_approvalWrap_1mtn2_23",
+	approval: "_approval_1mtn2_23",
+	progress: "_progress_1mtn2_33"
 };
 //#endregion
 //#region ../../packages/inspect-components/src/transcript/ToolEventView.tsx
@@ -131552,44 +131829,17 @@ var ToolEventView = ({ eventNode, childNodes, className, context, eventCallbacks
 	]);
 	const maxLabelLength = (0, import_react.useMemo)(() => computeMaxLabelLength(context?.messageLabels), [context?.messageLabels]);
 	const showError = !!event.error && event.error.type !== "approval";
-	const showResult = !showError && hasResultContent(event.result);
-	const toolCallView = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: ToolEventView_module_default.attachedGroup,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-message-kind": "tool",
-			className: clsx(ToolEventView_module_default.toolBox, showError || showResult ? ToolEventView_module_default.attachedBottom : void 0),
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallView, {
-				id: `${eventNode.id}-tool-call`,
-				tool: name,
-				functionCall,
-				input,
-				description,
-				contentType,
-				output: "",
-				mode: "compact",
-				view: resolvedView,
-				section: "call"
-			})
-		}), showError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-message-kind": "tool-result",
-			className: clsx(ToolEventView_module_default.toolBox, ToolEventView_module_default.attachedTop),
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallErrorView, { error: event.error })
-		}) : showResult ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-message-kind": "tool-result",
-			className: clsx(ToolEventView_module_default.toolBox, ToolEventView_module_default.attachedTop),
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolCallView, {
-				id: `${eventNode.id}-tool-call`,
-				tool: name,
-				functionCall,
-				input,
-				description,
-				contentType,
-				output: event.result || "",
-				mode: "compact",
-				view: resolvedView,
-				section: "output"
-			})
-		}) : null]
+	const toolCallView = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClientToolCall, {
+		id: `${eventNode.id}-tool-call`,
+		tool: name,
+		title: displayName,
+		functionCall,
+		input,
+		description,
+		contentType,
+		output: event.result ?? "",
+		error: showError ? event.error : void 0,
+		view: resolvedView
 	});
 	const toolLabel = toolLabels.messageLabels?.[event.id];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventPanel, {
@@ -131637,12 +131887,6 @@ var ToolEventView = ({ eventNode, childNodes, className, context, eventCallbacks
 		})
 	});
 };
-function hasResultContent(result) {
-	if (result === null || result === void 0) return false;
-	if (typeof result === "string") return result.trim().length > 0;
-	if (Array.isArray(result)) return result.length > 0;
-	return true;
-}
 var TranscriptVirtualListComponent_module_default = {
 	node: "_node_t3xlr_1",
 	attached: "_attached_t3xlr_5",
